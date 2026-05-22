@@ -1,9 +1,14 @@
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.contrib.auth import get_user_model
+from rest_framework.permissions import IsAuthenticated
+
 from django.contrib.auth import authenticate
+from django.contrib.auth import get_user_model
+
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from .serializers import UserSerializer
 
 User = get_user_model()
 
@@ -16,10 +21,16 @@ class RegisterView(APIView):
         role = request.data.get("role", "investor")
 
         if not username or not password:
-            return Response({"error": "Username and password required"}, status=400)
+            return Response(
+                {"error": "Username and password required"},
+                status=400
+            )
 
         if User.objects.filter(username=username).exists():
-            return Response({"error": "User already exists"}, status=400)
+            return Response(
+                {"error": "User already exists"},
+                status=400
+            )
 
         user = User.objects.create_user(
             username=username,
@@ -47,10 +58,16 @@ class LoginView(APIView):
         username = request.data.get("username")
         password = request.data.get("password")
 
-        user = authenticate(username=username, password=password)
+        user = authenticate(
+            username=username,
+            password=password
+        )
 
         if user is None:
-            return Response({"error": "Invalid credentials"}, status=401)
+            return Response(
+                {"error": "Invalid credentials"},
+                status=401
+            )
 
         refresh = RefreshToken.for_user(user)
 
@@ -63,3 +80,15 @@ class LoginView(APIView):
             "access": str(refresh.access_token),
             "refresh": str(refresh),
         })
+
+
+class ProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = UserSerializer(request.user)
+
+        return Response(serializer.data)
+    
+#access token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc5MzQ1NzcxLCJpYXQiOjE3NzkzNDIxNzIsImp0aSI6IjYwNzFiM2VmODY2MTRiY2U5NGIwYzhmZDliOThiOTljIiwidXNlcl9pZCI6IjEifQ._vOo0Tl9gzgl1KEv96UUVzTt1IjpAO_UpNtl95YgSSk"
+#refresh = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3OTk0Njk3MSwiaWF0IjoxNzc5MzQyMTcxLCJqdGkiOiIwZWFlYzlhZTY1MzQ0ZGMxYTgyZTFmZWNjMThiYzlkNSIsInVzZXJfaWQiOiIxIn0.UEqLB04KBXHCLdHXgZ0xg0cixXScQs1_D-T3P5MUvEw"
