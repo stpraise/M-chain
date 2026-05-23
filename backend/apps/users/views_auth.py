@@ -7,6 +7,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth import get_user_model
 
 from rest_framework_simplejwt.tokens import RefreshToken
+from .permissions import IsInvestor
 
 from .serializers import UserSerializer
 
@@ -89,6 +90,16 @@ class ProfileView(APIView):
         serializer = UserSerializer(request.user)
 
         return Response(serializer.data)
+
+class InvestorDashboardView(APIView):
+    permission_classes = [IsInvestor]
+
+    def get(self, request):
+        return Response({
+            "message": "Welcome Investor",
+            "user": request.user.username,
+            "role": request.user.role,
+        })
     
-#access token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc5MzQ1NzcxLCJpYXQiOjE3NzkzNDIxNzIsImp0aSI6IjYwNzFiM2VmODY2MTRiY2U5NGIwYzhmZDliOThiOTljIiwidXNlcl9pZCI6IjEifQ._vOo0Tl9gzgl1KEv96UUVzTt1IjpAO_UpNtl95YgSSk"
+#access token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc5NDYyOTk0LCJpYXQiOjE3Nzk0NTkzOTQsImp0aSI6IjViYTY5ZjQzMGE0MjQ5MzhiZTdkMTM0Y2M3MGE1NzdiIiwidXNlcl9pZCI6IjEifQ.i0QqG2DJR1NQYfPVEPvG74_HI2rX_IRneYScHgOh4SM"
 #refresh = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3OTk0Njk3MSwiaWF0IjoxNzc5MzQyMTcxLCJqdGkiOiIwZWFlYzlhZTY1MzQ0ZGMxYTgyZTFmZWNjMThiYzlkNSIsInVzZXJfaWQiOiIxIn0.UEqLB04KBXHCLdHXgZ0xg0cixXScQs1_D-T3P5MUvEw"
