@@ -9,6 +9,7 @@ from apps.users.permissions import IsAdmin
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from django.db.models import Sum
 
 from .models import Share, Investment
 
@@ -81,3 +82,31 @@ class PurchaseShareView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+
+class PortfolioView(APIView):
+    permission_classes = [IsAuthenticated, IsInvestor]
+
+    def get(self, request):
+        investments = Investment.objects.filter(
+            investor=request.user
+        )
+
+        serializer = InvestmentSerializer(
+            investments,
+            many=True
+        )
+
+        total_investment = investments.aggregate(
+            total=Sum("total_amount")
+        )["total"] or 0
+
+        total_shares_owned = investments.aggregate(
+            total=Sum("quantity")
+        )["total"] or 0
+
+        return Response({
+            "investor": request.user.username,
+            "total_investment": total_investment,
+            "total_shares_owned": total_shares_owned,
+            "portfolio": serializer.data
+        })
