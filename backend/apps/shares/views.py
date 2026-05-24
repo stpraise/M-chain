@@ -12,6 +12,7 @@ from rest_framework import status
 from django.db.models import Sum
 
 from .models import Share, Investment
+from django.db import transaction
 
 from .serializers import (
     ShareSerializer,
@@ -44,16 +45,8 @@ class PurchaseShareView(APIView):
         serializer = PurchaseSerializer(data=request.data)
 
         if serializer.is_valid():
-            share_id = serializer.validated_data["share_id"]
+            share = serializer.validated_data["share"]
             quantity = serializer.validated_data["quantity"]
-
-            try:
-                share = Share.objects.get(id=share_id)
-            except Share.DoesNotExist:
-                return Response(
-                    {"error": "Share not found"},
-                    status=status.HTTP_404_NOT_FOUND
-                )
 
             if quantity > share.available_shares:
                 return Response(
@@ -61,17 +54,18 @@ class PurchaseShareView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            total_amount = quantity * share.price_per_share
+            with transaction.atomic():
+                total_amount = quantity * share.price_per_share
 
-            investment = Investment.objects.create(
-                investor=request.user,
-                share=share,
-                quantity=quantity,
-                total_amount=total_amount
-            )
+                investment = Investment.objects.create(
+                    investor=request.user,
+                    share=share,
+                    quantity=quantity,
+                    total_amount=total_amount
+                 )
 
-            share.available_shares -= quantity
-            share.save()
+                share.available_shares -= quantity
+                share.save()
 
             return Response({
                 "message": "Shares purchased successfully",
