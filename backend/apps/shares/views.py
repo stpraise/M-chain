@@ -37,6 +37,9 @@ class ShareListView(generics.ListAPIView):
     serializer_class = ShareSerializer
 
     permission_classes = [IsAuthenticated]
+    filterset_fields = ["name"]
+    search_fields = ["name"]
+    ordering_fields = ["price_per_share"]
 
 class PurchaseShareView(APIView):
     permission_classes = [IsAuthenticated, IsInvestor]
