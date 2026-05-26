@@ -8,11 +8,15 @@ import CssBaseline from "@mui/material/CssBaseline";
 
 import theme from "./theme/theme";
 
+import { AuthProvider } from "./contexts/AuthContext";
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <App />
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <App />
+      </ThemeProvider>
+    </AuthProvider>
   </React.StrictMode>
 );
