@@ -1,5 +1,4 @@
 import {
-  Box,
   Card,
   CardContent,
   Grid,
@@ -8,7 +7,39 @@ import {
 
 import DashboardLayout from "../layouts/DashboardLayout";
 
+import { useEffect, useState } from "react";
+
+import SharesTable from "../components/SharesTable";
+
+import { getShares } from "../services/shareService";
+
 function DashboardPage() {
+  // State
+  const [shares, setShares] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch shares from backend
+  useEffect(() => {
+    const fetchShares = async () => {
+      try {
+        const data = await getShares();
+
+        setShares(data.results);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchShares();
+  }, []);
+
+  // Loading state
+  if (loading) {
+    return <Typography>Loading...</Typography>;
+  }
+
   return (
     <DashboardLayout>
       <Typography variant="h4" mb={4}>
@@ -58,6 +89,8 @@ function DashboardPage() {
           </Card>
         </Grid>
       </Grid>
+
+      <SharesTable shares={shares} />
     </DashboardLayout>
   );
 }

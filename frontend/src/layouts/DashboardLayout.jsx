@@ -3,6 +3,7 @@ import { Box } from "@mui/material";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 
+
 function DashboardLayout({ children }) {
   return (
     <Box sx={{ display: "flex" }}>
@@ -15,8 +16,9 @@ function DashboardLayout({ children }) {
           {children}
         </Box>
       </Box>
-    </Box>
+    </Box>   
   );
+  <SharesTable shares={shares} />
 }
 
 export default DashboardLayout;
