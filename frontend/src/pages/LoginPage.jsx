@@ -1,6 +1,7 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
+
 import {
   Box,
   Button,
@@ -16,6 +17,8 @@ import { AuthContext } from "../contexts/AuthContext";
 
 function LoginPage() {
   const { setUser } = useContext(AuthContext);
+
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -40,6 +43,7 @@ function LoginPage() {
         "token",
         response.data.access
       );
+      console.log(response.data);
 
       setUser(response.data);
 
