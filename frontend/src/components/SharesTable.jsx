@@ -9,7 +9,27 @@ import {
   Typography,
 } from "@mui/material";
 
+import { Button } from "@mui/material";
+
+import { useState } from "react";
+
+import PurchaseModal from "./PurchaseModal";
+
 function SharesTable({ shares }) {
+  const [selectedShare, setSelectedShare] =
+  useState(null);
+
+const [open, setOpen] = useState(false);
+
+const handleOpen = (share) => {
+  setSelectedShare(share);
+
+  setOpen(true);
+};
+
+const handleClose = () => {
+  setOpen(false);
+};
   return (
     <TableContainer component={Paper} sx={{ mt: 4 }}>
       <Typography variant="h6" p={2}>
@@ -18,6 +38,7 @@ function SharesTable({ shares }) {
 
       <Table>
         <TableHead>
+          <TableCell>Action</TableCell>
           <TableRow>
             <TableCell>Name</TableCell>
             <TableCell>Total Shares</TableCell>
@@ -42,12 +63,23 @@ function SharesTable({ shares }) {
               <TableCell>
                 KES {share.price_per_share}
               </TableCell>
+                            <Button
+               variant="contained"
+               onClick={() => handleOpen(share)}
+               >
+                 Buy
+               </Button>
             </TableRow>
           ))}
         </TableBody>
       </Table>
     </TableContainer>
   );
+  <PurchaseModal
+  open={open}
+  handleClose={handleClose}
+  share={selectedShare}
+/>
 }
 
 export default SharesTable;
